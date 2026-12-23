@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استوديو الصوت</title>
+<style>
+body{margin:0;background:#09080b;color:#eee;font:15px system-ui;padding:14px;max-width:520px;margin-inline:auto}
+h1{color:#e8b04b;text-align:center;margin:8px}h3{margin:0 0 10px;color:#e8b04b;font-size:15px}
+.c{background:#131116;border:1px solid #2a2530;border-radius:16px;padding:14px;margin:12px 0}
+#go{display:block;margin:auto;width:120px;height:120px;border-radius:50%;border:0;background:#e8b04b;font:700 20px system-ui;color:#111}
+#go.on{background:#e8544a;color:#fff}
+#m{height:6px;background:#e8b04b;width:0;margin-top:14px;border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:none;border:1px solid #3a3340;color:#eee;border-radius:20px;padding:8px 14px}
+.chips button.s{background:#e8b04b;color:#111;font-weight:700}
+label{display:block;margin:10px 0 2px}label output{float:left;color:#e8b04b}input[type=range]{width:100%;accent-color:#e8b04b}
+audio{width:100%;margin-top:8px}p{color:#aaa;font-size:13px;text-align:center}
+</style></head><body>
+<h1>استوديو الصوت</h1><p>استخدم سماعة سلكية عشان ما يصير صفير. ابدأ بصوت منخفض.</p>
+<div class="c"><button id="go">تشغيل</button><div id="m"></div><p id="msg"></p></div>
+<div class="c" id="main"><h3>صوتك والمضخم</h3></div>
+<div class="c"><h3>قناع الصوت</h3><div class="chips" id="masks"></div></div>
+<div class="c"><h3>المكان</h3><div class="chips" id="envs"></div><div id="fx"></div></div>
+<div class="c" id="song"><h3>أغنية</h3><input type="file" id="f" accept="audio/*,video/*"><audio id="au" controls playsinline></audio></div>
+<div class="c" id="eq"><h3>المعادل</h3></div>
+<script>
+const $=id=>document.getElementById(id),v={};
+let ac,n,stream,raf,busy=false;
+function slider(box,key,name,min,max,val,unit){v[key]=val;const l=document.createElement('label');l.innerHTML=name+' <output>'+val+unit+'</output>';
+const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.value=val;i.oninput=()=>{v[key]=+i.value;l.lastChild.textContent=i.value+unit;apply()};$(box).append(l,i)}
+slider('main','mic','رفع صوتك',0,600,200,'%');
+slider('main','a1','مضخم 1',0,100,60,'%');slider('main','a2','مضخم 2',0,100,30,'%');slider('main','a3','مضخم 3 (خشونة)',0,100,0,'%');
+slider('main','vol','الصوت الكلي',0,200,80,'%');
+slider('fx','wet','كمية المكان',0,100,30,'%');slider('fx','echo','الصدى',0,100,25,'%');slider('fx','time','مدة الصدى',50,900,250,'ms');slider('fx','tail','طول الرنين',1,12,4,'s');
+slider('song','sv','صوت الأغنية',0,300,100,'%');slider('song','se','صدى الأغنية',0,100,0,'%');
+const F=[125,250,500,1000,2000,4000,8000];F.forEach(f=>slider('eq','q'+f,f+' هرتز',-15,15,0,'dB'));
+const masks={'عادي':{},'طفل':{p:.6},'بنت':{p:.4},'سنجاب':{p:1},'رجل':{p:-.25},'وحش':{p:-.55},'شيطان':{p:-.75,r:30},'روبوت':{r:60},'فضائي':{p:.35,r:220},'راديو':{lo:600,hi:3000},'تلفون':{lo:400,hi:3400},'مكبر':{lo:500,hi:4500,d:1}};
+const envs={'بدون':0,'غرفة':.6,'حمام':1.2,'قراج':2,'مسرح':3,'كنيسة':5,'كهف':8};
+let mask='عادي',env='كهف';
+function chips(box,o,cur,set){Object.keys(o).forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k==cur)b.className='s';b.onclick=()=>{[...$(box).children].forEach(x=>x.className='');b.className='s';set(k)};$(box).append(b)})}
+chips('masks',masks,mask,k=>{mask=k;apply()});
+chips('envs',envs,env,k=>{env=k;if(envs[k]){const i=$('fx').querySelectorAll('input')[3];i.value=Math.max(1,Math.round(envs[k]));i.oninput()}apply()});
+
+const G=(g=1)=>{const x=ac.createGain();x.gain.value=g;return x};
+const Q=(type,f)=>{const x=ac.createBiquadFilter();x.type=type;x.frequency.value=f;return x};
+const chain=(...a)=>a.reduce((x,y)=>(x.connect(y),y));
+function curve(k){const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;c[i]=k?Math.tanh(k*x)/Math.tanh(k):x}return c}
+// pitch shifter: two crossfaded, sweeping delay lines
+function shifter(){const T=.1,len=Math.round(ac.sampleRate*T),ramp=ac.createBuffer(1,len,ac.sampleRate),fade=ac.createBuffer(1,len,ac.sampleRate);
+for(let i=0;i<len;i++){ramp.getChannelData(0)[i]=i/len;fade.getChannelData(0)[i]=Math.sin(Math.PI*i/len)}
+const input=G(),out=G(),depth=[],src=[],t=ac.currentTime+.05;
+[0,T/2].forEach(off=>{const d=ac.createDelay(1),a=G(0),r=ac.createBufferSource(),f=ac.createBufferSource(),m=G(0),base=ac.createConstantSource();
+r.buffer=ramp;f.buffer=fade;r.loop=f.loop=true;chain(r,m,d.delayTime);f.connect(a.gain);d.delayTime.value=0;base.offset.value=0;base.connect(d.delayTime);
+chain(input,d,a,out);r.start(t+off);f.start(t+off);base.start();depth.push({m,base});src.push(r)});
+return{input,out,set(p){depth.forEach(({m,base})=>{m.gain.value=-p*T;base.offset.value=p>0?p*T:0})}}}
+function impulse(s){const len=ac.sampleRate*s,b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}return b}
+
+function build(){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+n={mic:G(),boost:G(),sat:ac.createWaveShaper(),sh:shifter(),dry:G(),pdry:G(),pwet:G(),ring:G(),osc:ac.createOscillator(),od:G(0),
+hp:Q('highpass',20),lp:Q('lowpass',20000),horn:ac.createWaveShaper(),eq:F.map(f=>{const x=Q('peaking',f);return x}),
+bus:G(),conv:ac.createConvolver(),wet:G(),dl:ac.createDelay(1),fb:G(),ew:G(),master:G(),lim:ac.createDynamicsCompressor(),an:ac.createAnalyser(),
+song:G(),se:G(),sdl:ac.createDelay(1),sfb:G(.45)};
+chain(n.mic,n.boost,n.sat);n.sat.connect(n.pdry);n.sat.connect(n.sh.input);n.sh.out.connect(n.pwet);n.pdry.connect(n.ring);n.pwet.connect(n.ring);
+chain(n.osc,n.od,n.ring.gain);n.osc.start();chain(n.ring,n.hp,n.lp,n.horn,...n.eq,n.bus);
+chain(n.bus,n.dry,n.master);chain(n.bus,n.conv,n.wet,n.master);chain(n.bus,n.dl,n.ew,n.master);chain(n.dl,n.fb,n.dl);
+chain(ac.createMediaElementSource($('au')),n.song,n.master);chain(n.song,n.sdl,n.se,n.master);chain(n.sdl,n.sfb,n.sdl);n.sdl.delayTime.value=.3;
+Object.assign(n.lim,{});n.lim.threshold.value=-6;n.lim.ratio.value=20;n.lim.attack.value=.003;n.lim.knee.value=0;
+chain(n.master,n.lim,n.an,ac.destination)}
+let lastTail;
+function apply(){if(!n)return;const m=masks[mask];
+n.mic.gain.value=v.mic/100;n.boost.gain.value=(1+v.a1/25)*(1+v.a2/40);n.sat.curve=curve(1+v.a3/8);
+n.sh.set(m.p||0);n.pdry.gain.value=m.p?0:1;n.pwet.gain.value=m.p?1:0;
+n.osc.frequency.value=m.r||1;n.od.gain.value=m.r?1:0;n.ring.gain.value=m.r?0:1;
+n.hp.frequency.value=m.lo||20;n.lp.frequency.value=m.hi||20000;n.horn.curve=m.d?curve(12):null;
+F.forEach((f,i)=>n.eq[i].gain.value=v['q'+f]);
+if(lastTail!==v.tail){lastTail=v.tail;n.conv.buffer=impulse(v.tail)}
+n.wet.gain.value=envs[env]?v.wet/60:0;n.dl.delayTime.value=v.time/1000;n.ew.gain.value=v.echo/100;n.fb.gain.value=Math.min(.75,v.echo/110);
+n.song.gain.value=v.sv/100;n.se.gain.value=v.se/100;n.master.gain.value=v.vol/100}
+function ready(){if(!ac){build();apply()}ac.resume()}
+$('au').onplay=ready;
+$('f').onchange=e=>{const f=e.target.files[0];if(f)$('au').src=URL.createObjectURL(f)};
+function meter(){const d=new Float32Array(512);n.an.getFloatTimeDomainData(d);$('m').style.width=Math.min(100,Math.max(...d.map(Math.abs))*100)+'%';raf=requestAnimationFrame(meter)}
+function stop(){stream.getTracks().forEach(t=>t.stop());n.src.disconnect();stream=null;cancelAnimationFrame(raf);$('m').style.width=0;$('go').textContent='تشغيل';$('go').className=''}
+$('go').onclick=async()=>{if(stream)return stop();if(busy)return;busy=true;$('msg').textContent='';
+try{ready();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+stream=s;n.src=ac.createMediaStreamSource(s);n.src.connect(n.mic);$('go').textContent='إيقاف';$('go').className='on';meter()}
+catch(e){$('msg').textContent='ما قدرت أوصل للمايك. افتح الرابط في Safari أو Chrome واسمح بالمايك.'}busy=false};
+</script></body></html>
