@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moh al3nzi</title>
+<style>
+body{margin:0;background:#e7edf4;color:#111;font:14px Arial,sans-serif;max-width:560px;margin-inline:auto}
+header{background:linear-gradient(90deg,#002e66,#0a80d0,#002e66);color:#fff;font-weight:700;padding:14px 8px;display:flex;justify-content:space-between;gap:8px}
+nav{background:#a9b4c6;display:flex;gap:4px;padding:6px}nav button{flex:1;padding:9px 2px;border:1px solid #8b9ab3;background:#c4cddc;color:#0a6fd0;border-radius:3px;font:13px Arial}nav button.s{background:#eef4fb;font-weight:700}
+section{display:none;padding:12px}section.s{display:block}
+.box{border:1px solid #a9b4c6;background:#eef4fb;padding:10px;margin:10px 0}
+.bands{display:flex;justify-content:space-around;background:#dde5ee;padding:12px 0;text-align:center;font-size:12px}
+.bands input{writing-mode:vertical-lr;direction:rtl;height:130px;width:32px;accent-color:#004a8f}
+input[type=range]{accent-color:#004a8f}.box input[type=range]{width:100%}
+select{width:100%;font-size:15px}label{display:block;margin:8px 0}output{float:right;color:#004a8f;font-weight:700}
+.big{width:100%;padding:14px;margin:5px 0;font:700 17px Arial;border:0;border-radius:6px;background:#004a8f;color:#fff}.big.on{background:#c0392b}
+#m{height:6px;width:0;background:#0a80d0}#msg{text-align:center;color:#c0392b}
+</style></head><body>
+<header><span>Moh al3nzi</span><span>EAX SETTINGS | Digital Music</span></header>
+<nav id="nav"></nav>
+<section id="Equalizer"><p align="right">Band Equalizer 7</p><div class="bands" id="bands"></div>
+<div class="box"><b>Amplifier 🔊</b><label>Amplifier Level <output id="o_amp">220%</output><input type="range" id="amp" min="0" max="400" value="220"></label></div></section>
+<section id="Clean-up"><div class="box"><label><input type="checkbox" id="cut"> Low cut (إزالة الهمهمة)</label><label>Noise gate <output id="o_gate">0</output><input type="range" id="gate" min="0" max="50" value="0"></label></div></section>
+<section id="CMSS 3D"><div class="box"><label>3D Surround <output id="o_wide">0</output><input type="range" id="wide" min="0" max="100" value="0"></label></div></section>
+<section id="Effects"><p>Audio Effects Engine — Moh al3nzi DSP</p><label><input type="checkbox" id="on" checked> <b>Enable Audio Effects</b></label>
+<div class="box">Environment<select id="env" size="6"></select><label>Effects Amount <output id="o_amt">22</output><input type="range" id="amt" min="0" max="100" value="22"></label></div></section>
+<div style="padding:0 12px 20px"><button class="big" id="go">تشغيل المايك</button><button class="big" id="spit">تفلة 💦</button><div id="m"></div><p id="msg"></p><p align="center">استخدم سماعة وابدأ بصوت منخفض</p></div>
+<script>
+const $=id=>document.getElementById(id);
+const tabs=['Equalizer','Clean-up','CMSS 3D','Effects'];
+function show(t){tabs.forEach((x,i)=>{$(x).className=x==t?'s':'';$('nav').children[i].className=x==t?'s':''})}
+tabs.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);$('nav').append(b)});show('Effects');
+const F=[8000,4000,2000,1000,500,250,125],D=[6,-3,4,-5,5,-4,7];
+F.forEach((f,i)=>{const d=document.createElement('div');d.innerHTML='<input type="range" min="-15" max="15" value="'+D[i]+'" id="b'+i+'"><br>'+(f<1000?f:f/1000+'K');$('bands').append(d)});
+const E={'Bathroom':1.2,'Church':5,'Concert Hall':4,'Garage':2,'Haunted Cavern':9,'Indoor Arena':6,'Living Room':.6,'Opera House':4.5};
+Object.keys(E).forEach(k=>$('env').add(new Option(k,k,k=='Haunted Cavern',k=='Haunted Cavern')));
+let ac,n,stream,src,lastEnv,busy=false;
+const G=(g=1)=>{const x=ac.createGain();x.gain.value=g;return x};
+const chain=(...a)=>a.reduce((x,y)=>(x.connect(y),y));
+function impulse(s){const len=Math.round(ac.sampleRate*s),b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}return b}
+function build(){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+n={in:G(),gate:G(),hp:ac.createBiquadFilter(),eq:F.map(f=>{const x=ac.createBiquadFilter();x.type='peaking';x.frequency.value=f;x.Q.value=1;return x}),
+amp:G(),bus:G(),dry:G(),conv:ac.createConvolver(),wet:G(),out:G(),side:ac.createDelay(.05),sg:G(0),mg:ac.createChannelMerger(2),lim:ac.createDynamicsCompressor(),an:ac.createAnalyser()};
+n.hp.type='highpass';n.side.delayTime.value=.018;n.lim.threshold.value=-4;n.lim.ratio.value=20;n.lim.knee.value=0;n.lim.attack.value=.002;
+chain(n.in,n.gate,n.hp,...n.eq,n.amp,n.bus);chain(n.bus,n.dry,n.out);chain(n.bus,n.conv,n.wet,n.out);
+n.out.connect(n.mg,0,0);n.out.connect(n.mg,0,1);chain(n.out,n.side,n.sg);n.sg.connect(n.mg,0,1);
+chain(n.mg,n.lim,n.an,ac.destination);
+const d=new Float32Array(512),g=new Float32Array(512);
+(function loop(){n.an.getFloatTimeDomainData(d);$('m').style.width=Math.min(100,Math.max(...d.map(Math.abs))*100)+'%';
+if(n.ga){n.ga.getFloatTimeDomainData(g);const open=Math.max(...g.map(Math.abs))>=+$('gate').value/500;n.gate.gain.setTargetAtTime(open?1:0,ac.currentTime,open?.005:.15)}
+requestAnimationFrame(loop)})();apply()}
+function apply(){['amp','gate','wide','amt'].forEach(k=>$('o_'+k).textContent=$(k).value+(k=='amp'?'%':''));
+if(!n)return;const fx=$('on').checked,a=+$('amt').value/100,e=$('env').value||'Haunted Cavern';
+if(lastEnv!==e){lastEnv=e;n.conv.buffer=impulse(E[e])}
+n.wet.gain.value=fx?a*3:0;n.dry.gain.value=1-a*.4*fx;n.amp.gain.value=+$('amp').value/100;n.hp.frequency.value=$('cut').checked?120:10;
+n.eq.forEach((x,i)=>x.gain.value=+$('b'+i).value);n.sg.gain.value=+$('wide').value/100}
+document.addEventListener('input',apply);
+function ready(){if(!ac)build();ac.resume()}
+// spit: lip burst + falling wet spray, sent through the same effects
+$('spit').onclick=()=>{ready();const r=ac.sampleRate,len=Math.round(r*.45),b=ac.createBuffer(1,len,r),d=b.getChannelData(0);
+for(let i=0;i<len;i++){const t=i/r,x=Math.random()*2-1;
+let s=t<.025?x*(1-t/.025):0;
+if(t>.035){const u=t-.035;s+=x*Math.min(1,u/.02)*Math.exp(-u/.09)*(.55+.45*(Math.random()<.02?3:Math.sin(2*Math.PI*45*u)))}
+d[i]=Math.max(-1,Math.min(1,s))}
+const p=ac.createBufferSource(),f=ac.createBiquadFilter();p.buffer=b;f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(3500,ac.currentTime);f.frequency.exponentialRampToValueAtTime(900,ac.currentTime+.4);
+chain(p,f,n.bus);p.start()};
+function stop(){stream.getTracks().forEach(t=>t.stop());src.disconnect();stream=null;n.ga=null;n.gate.gain.value=1;$('go').textContent='تشغيل المايك';$('go').classList.remove('on')}
+$('go').onclick=async()=>{if(stream)return stop();if(busy)return;busy=true;$('msg').textContent='';
+try{ready();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+src=ac.createMediaStreamSource(stream);src.connect(n.in);n.ga=ac.createAnalyser();src.connect(n.ga);$('go').textContent='إيقاف';$('go').classList.add('on')}
+catch(e){$('msg').textContent='ما قدرت أوصل للمايك. افتح رابط https في Safari واسمح بالمايك.'}busy=false};
+apply();
+</script></body></html>
