@@ -1,179 +1,142 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>صدى ستوديو</title>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moh al3nzi Console</title>
 <style>
-:root{--bg:#121018;--card:#1e1a29;--line:#342d47;--tx:#f1eef8;--mut:#a59dbb;--ac:#f5a524}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,-apple-system,Tahoma,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px;max-width:560px;margin:auto}
-h1{margin:0;font-size:22px}h1 span{color:var(--ac)}
-#status{font-size:12px;color:var(--mut)}#status.on{color:#4ade80}
-main,nav,.top{max-width:560px;margin:auto;padding:0 12px}
-nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--bg);padding:10px 12px;z-index:2}
-button,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-nav button{white-space:nowrap;flex:1}
-nav button.sel,.grid button.sel,.pri{background:var(--ac);color:#1b1200;border-color:var(--ac);font-weight:700}
-section{display:none}section.sel{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
-h2{font-size:16px;margin:0 0 12px}
-label{display:flex;justify-content:space-between;gap:8px;margin:14px 0 4px}
-output{color:var(--ac);direction:ltr}
-input[type=range]{width:100%;accent-color:var(--ac);direction:ltr}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
-.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row button{flex:1}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.eq{display:flex;justify-content:space-between;direction:ltr;text-align:center;font-size:12px;color:var(--mut)}
-.eq input{writing-mode:vertical-lr;direction:rtl;width:28px;height:170px}
-#meter{height:8px;background:var(--line);border-radius:8px;margin-top:14px;overflow:hidden;direction:ltr}
-#meter i{display:block;height:100%;width:0;background:#4ade80}
-select{width:100%}audio,input[type=file]{width:100%;margin-top:10px}
-p{color:var(--mut);font-size:13px;line-height:1.7}
-#err{color:#fb7185}
-</style>
-</head>
-<body>
-<header><h1>صدى <span>ستوديو</span></h1><div id="status">● Microphone Off</div></header>
-<div class="top"><div class="grid"><div><small>INPUT DEVICE</small><select id="dev"><option value="">Default Microphone</option></select></div><div><small>DSP ENGINE</small><select><option>Sada DSP</option></select></div></div><p id="err"></p></div>
-<nav id="nav"></nav>
-<main>
-<section><div class="card"><h2>MICROPHONE CONTROL</h2><label>Microphone <input type="checkbox" id="micon" checked></label><label>Microphone Volume <output></output></label><input type="range" id="mic" min="0" max="150" value="150"><label>Effects Amount <output></output></label><input type="range" id="fx" min="0" max="100" value="24">
-<div class="row"><button class="pri" id="start">🎤 Start Microphone</button><button id="stop">Stop Microphone</button></div><div id="meter"><i></i></div><p>Use headphones to avoid feedback.</p></div>
-<div class="card"><h2>SADA DSP</h2><label>Active Environment <b id="curroom"></b></label><label>Voice Mask <b id="curmask"></b></label><label>Amplifier <output></output></label><input type="range" id="amp" min="100" max="300" value="100"><label>Enable Audio Effects <input type="checkbox" id="fxon" checked></label><div class="row"><button id="dspreset">Reset DSP</button></div></div></section>
-<section><div class="card"><h2>ENVIRONMENT / EAX ROOMS</h2><div class="grid" id="rooms"></div></div></section>
-<section><div class="card"><h2>VOICE MASKS</h2><div class="grid" id="masks"></div></div></section>
-<section><div class="card"><h2>7 BAND GRAPHIC EQUALIZER</h2><div class="eq" id="eq"></div><div class="row"><button id="eqreset">Reset Equalizer</button></div></div>
-<div class="card"><h2>3D SURROUND</h2><label>Surround <output></output></label><input type="range" id="sur" min="0" max="100" value="70"><label>Enable 3D <input type="checkbox" id="suron" checked></label><label>Clarity <output></output></label><input type="range" id="cla" min="0" max="100" value="80"><label>High Clarity <input type="checkbox" id="claon" checked></label></div></section>
-<section><div class="card"><h2>SOUND CLIPS / AUDIO PLAYER</h2><p>Select MP3 / M4A Audio File</p><input type="file" id="file" accept="audio/*,.mp3,.m4a"><audio id="player" controls></audio>
-<div class="row"><button class="pri" id="play">Play File</button><button id="pause">Pause</button><button id="end">Stop File</button></div></div>
-<div class="card"><h2>SONG CONTROLS</h2><label>Song Volume <output></output></label><input type="range" id="song" min="0" max="200" value="100"><label>Song Reverb <output></output></label><input type="range" id="srev" min="0" max="100" value="24"><p id="picked"></p></div></section>
-<section><div class="card"><h2>AUDIO SETTINGS</h2><label>Noise Clean-up <input type="checkbox" id="clean"></label><label>Limiter Protection <input type="checkbox" id="lim" checked></label><label>Master Volume <output></output></label><input type="range" id="master" min="0" max="150" value="150"><div class="row"><button id="refresh">Refresh Audio Devices</button></div></div>
-<div class="card"><h2>ABOUT</h2><p>Sada Studio Web Edition<br>Sada DSP AudioWorklet</p><div class="row"><button id="reset">Reset All Settings</button></div></div></section>
-</main>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#bfc4cd;font:12px Arial,sans-serif;color:#222;display:flex;align-items:center;justify-content:center}
+#win{width:100%;max-width:480px;background:#f4f4f6;box-shadow:0 8px 24px #0005}
+.tt{display:flex;align-items:center;gap:6px;padding:6px;border-bottom:1px solid #ccc}.tt b{font-size:14px;white-space:nowrap}.tt i{color:#555;white-space:nowrap}.tt span{margin-left:auto;font-size:11px;white-space:nowrap;border:1px solid #999;background:#fff;padding:3px 6px;border-radius:3px}
+h4{margin:0;text-align:center;padding:5px}
+.pg{display:none;min-height:290px;padding:0 6px 6px}.pg.s{display:block}
+.tabs{display:flex;gap:2px}.tabs button{flex:1;border:1px solid #999;background:#ccc;padding:5px;font:12px Arial}.tabs button.s{background:#fff;color:#06479b;font-weight:700}
+.row{display:flex;gap:6px;margin-top:6px}.pan{background:#d6d6d8;border-radius:8px;padding:6px;flex:1;text-align:center}
+.v{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:30px;font-size:10px}
+.v input{writing-mode:vertical-lr;direction:rtl;height:130px;width:28px;accent-color:#2b6cc4}
+input[type=range]{accent-color:#2b6cc4}
+#pad{width:130px;height:130px;margin:auto;position:relative;background:repeating-linear-gradient(#0000 0 12px,#999 12px 13px),repeating-linear-gradient(90deg,#fff 0 12px,#999 12px 13px);touch-action:none}
+#dot{position:absolute;width:13px;height:13px;border-radius:50%;background:#f5a300;left:58px;top:58px}
+#envs{background:#fff;border:1px solid #888;height:122px;overflow:auto}#envs div{padding:3px 6px}#envs div.s{background:#1565c0;color:#fff}
+#va{background:#2b2b2e center/cover;color:#fff;border-radius:4px;padding:8px;min-height:290px}
+.h{display:flex;align-items:center;gap:6px;margin:10px 0}.h>label{width:100px}.h>input[type=range]{flex:1;min-width:0}
+.btn{border:1px solid #777;background:linear-gradient(#fff,#ccc);border-radius:4px;padding:5px 10px;font:12px Arial;color:#222}
+#ron .btn.s{background:#06506b;color:#fff;font-weight:700}
+.bar{display:flex;align-items:center;gap:4px;padding:5px;background:linear-gradient(#eee,#c9c9cc)}.bar .ic{width:28px;height:24px;border:1px solid #999;background:#eee;padding:0;color:#222}.bar .ic.s{border:2px solid #1565c0}
+.logo{margin-left:auto;font:900 13px Arial;letter-spacing:1px;color:#888}
+#go.on{background:#c0392b;color:#fff}#msg{color:#c0392b;text-align:center;margin:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#2b6cc4;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:18px;margin-top:-7px;background:linear-gradient(#fff,#bbb);border:1px solid #555;border-radius:2px}
+.v input[type=range]::-webkit-slider-runnable-track{height:auto;width:4px}
+.v input[type=range]::-webkit-slider-thumb{width:18px;height:10px;margin:0 0 0 -7px}
+#srcs{display:flex;justify-content:center}#srcs .v{min-width:0;flex:1;font-size:9px}#srcs input{width:22px}
+[data-m="1"] .pan:first-child .v{min-width:24px}
+#eq{gap:3px}#eq .v{min-width:0;flex:1;border:1px solid #aaa;background:repeating-linear-gradient(#e4e4e2 0 9px,#aaa 9px 10px);padding:2px 0}
+#eq .v:last-child{background:none;border:0}
+#go{position:fixed;right:0;top:12px;border-radius:20px 0 0 20px;padding:12px 14px;font-weight:700;z-index:9}
+[data-m="0"] .pan:first-child .v{width:46%;vertical-align:top}
+.logo{font:italic 900 17px "Arial Black",Arial;letter-spacing:0;white-space:nowrap;color:#d9d9dc;-webkit-text-stroke:1px #666;text-shadow:1px 1px 1px #0006}
+.badge{background:#111;color:#fff;font:italic 900 14px Arial;padding:3px 6px;border-radius:3px}
+.tt .btn{padding:3px 8px;color:#06479b;font-weight:700}.tt span{padding:3px 4px}.bar{gap:3px}.bar .ic{width:26px}.bar .btn{padding:5px 6px}#song{width:44px!important}
+</style></head><body><div id="win">
+<div class="tt"><em class="badge">Moh</em><b id="ttl">Settings</b><span>SB Live! 64-bit External</span><button class="btn" onclick="alert('Press Start, allow the mic, and use headphones.')">?</button><i style="font-style:normal">_ ✕</i></div>
+<p id="msg"></p>
+
+<div class="pg s" id="p0"><h4>Effects</h4><p>Audio Effects are high quality music enhancement effects created by the powerful audio engine in your sound device.</p>
+<label><input type="checkbox" id="on" checked> Enable Audio Effects</label>
+<div class="row pan"><div style="flex:1">Environment</div><div style="flex:1.3;text-align:left">Active Preset<br><b id="cur">Haunted Cavern</b><div id="envs"></div></div>
+<div style="flex:1">Effects Amount :<span id="o_amt">0</span><input type="range" id="amt" min="0" max="100" value="0" style="width:100%">0 — 100</div></div>
+<p><button class="btn" onclick="show(1)">Voice &amp; App »</button></p></div>
+
+<div class="pg" id="p1"><div id="va"><div style="display:flex;justify-content:space-between">Effects &gt; Voice &amp; App <button class="btn" id="save">Save</button></div>
+<div class="h"><label><input type="checkbox" id="spon"> Voice Speed<br>x<span id="o_spd">1.15</span></label><input type="range" id="spd" min="0.5" max="2" step="0.05" value="1.15"></div>
+<div class="h"><label><input type="checkbox" id="rvon"> Reverse Voice<br><span id="o_rv">419</span> ms pieces</label><input type="range" id="rv" min="100" max="1000" value="419"></div>
+<div class="h"><label>App Volume<br><span id="o_app">100</span>%</label><input type="range" id="app" min="0" max="200" value="100"></div>
+<div class="h"><label>Mic Volume<br><span id="o_mic">100</span>%</label><input type="range" id="mic" min="0" max="500" value="100"></div>
+<div class="h" id="ron">Reverb on <button class="btn">My Voice</button><button class="btn">App Audio</button><button class="btn s">Both</button></div>
+<div class="h">App Source <span id="sn" style="flex:1;background:#ddd;color:#222;padding:5px;overflow:hidden;white-space:nowrap">App: (no song)</span><button class="btn" onclick="f.click()">Open</button></div>
+<div>Reverb is applied to: <span id="rt">Both</span></div>
+<div class="h"><button class="btn" onclick="bg.click()">Background</button></div></div></div>
+
+<div class="pg" id="p2"><h4>Surround Mixer</h4><div class="tabs" data-g="m"><button class="s">Basic</button><button>Advanced</button></div>
+<div class="row" data-m="0"><div class="pan">Speaker Volume Controls:<br><span class="v"><input type="range" id="front" max="100" value="100">Front Center Volume</span> <span class="v"><input type="range" id="sub" max="100" value="50">Subwoofer Volume</span></div>
+<div class="pan">Balance/Fade:<br>Front<div id="pad"><div id="dot"></div></div>Rear<br>Left ◂ ▸ Right</div></div>
+<div class="row" data-m="1" style="display:none"><div class="pan" style="flex:none">Master Control:<br><span class="v"><input type="range" id="vol" max="100" value="70">Volume</span><span class="v"><input type="range" id="bass" min="-12" max="12" value="0">Bass</span><span class="v"><input type="range" id="treb" min="-12" max="12" value="0">Treble</span></div>
+<div class="pan">Source:<br><span id="srcs"></span></div><div class="pan" style="flex:none"><button class="btn" id="rec">● REC</button><br><span class="v"><input type="range" max="100" value="50">Analog Mix</span><br><a id="dl" hidden download="rec">Download</a></div></div></div>
+
+<div class="pg" id="p3"><h4>Speaker Settings</h4><div class="tabs" data-g="k"><button>Speaker Selection</button><button>Bass Management</button><button class="s">Bass Boost</button></div>
+<div class="pan" style="margin-top:6px;text-align:left" data-k="0" hidden>Speaker Selection: Stereo / Headphones</div>
+<div class="pan" style="margin-top:6px;text-align:left" data-k="1" hidden>Bass Management: Use the Subwoofer slider in Surround Mixer</div>
+<div class="pan" style="margin-top:6px;text-align:left" data-k="2"><label><input type="checkbox" id="bbon"> <b>Bass Boost</b></label><br>Level: <span id="o_bbl">100</span>%<input type="range" id="bbl" max="100" value="100" style="width:100%">
+<br>Cutoff Frequency: <span id="o_cut">80</span> Hz<input type="range" id="cut" min="10" max="200" value="80" style="width:100%"></div></div>
+
+<div class="pg" id="p4"><h4>Equalizer</h4><div style="display:flex;justify-content:space-between;align-items:center"><label><input type="checkbox" id="eqon" checked> Enable Equalizer</label>
+<label>Presets <select id="pre"><option>Custom<option>Flat<option>Max<option>Voice<option>Bass</select></label><button class="btn" onclick="f.click()">Song</button></div>
+<div class="pan" id="eq" style="margin-top:6px;display:flex;justify-content:space-around"></div></div>
+
+<div class="bar"><button class="btn" id="def">Default</button><span id="nav"></span><button class="ic" id="play">▶</button><input type="range" id="song" max="200" value="100" style="width:56px"><span class="logo">Moh al3nzi</span></div>
+<input type="file" id="f" accept="audio/*,video/*" hidden><input type="file" id="bg" accept="image/*" hidden><audio id="au" playsinline loop></audio></div><button class="btn" id="go">▶ Start</button>
 <script>
-const $=id=>document.getElementById(id);
-// name: [seconds, decay, lowpass Hz, predelay s]
-const ROOMS={'Haunted Cavern':[4.5,2,3000,.06],'Cathedral':[5,2.2,6000,.04],'Chapel':[2.2,2.5,7000,.02],'Church':[3.4,2.4,6000,.03],'Concert Hall':[3,2.5,8000,.025],'Garage':[1.4,3,5000,.01],'Indoor Arena':[3.8,1.8,5000,.08],'Living Room':[.7,3.5,7000,.005],'Cave':[3,2,2500,.05],'Underwater':[2,2,600,.02],'Tunnel':[2.8,1.5,3500,.03],'Bathroom':[1.1,2.5,10000,.003]};
-// name: [semitones, highpass, lowpass, ring Hz]
-const MASKS={'Normal':[0,20,20000,0],'Female Natural':[4,120,14000,0],'Female Bright':[6,200,16000,0],'Small Voice':[7,250,12000,0],'Child Cartoon':[9,200,14000,0],'Deep Voice':[-4,20,9000,0],'Large Voice':[-6,20,7000,0],'Male Low':[-3,20,8000,0],'Helium':[12,300,18000,0],'Alien':[5,150,9000,140],'Space Voice':[2,100,10000,25],'Monster':[-9,20,3500,0],'Radio':[0,500,3500,0],'Telephone':[0,400,3000,0],'Bright Voice':[0,200,20000,0],'Dark Voice':[0,20,2500,0],'Robot':[0,100,8000,55],'Announcer':[-2,70,13000,0]};
-const HZ=[125,250,500,1000,2000,4000,8000];
-let room='Haunted Cavern',mask='Normal',ctx,N,stream;
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+const titles=['Settings','Settings','Settings','Settings','Graphic Equalizer'];
+function show(i){all('.pg').forEach((p,j)=>p.classList.toggle('s',i==j));all('#nav button').forEach(b=>b.classList.toggle('s',b.dataset.p==(i==1?0:i)));$('ttl').textContent=titles[i]}
+[['✱',0],['|||',2],['◉',3],['〰',4]].forEach(([t,p])=>{const b=document.createElement('button');b.className='ic';b.textContent=t;b.dataset.p=p;b.onclick=()=>show(p);$('nav').append(b,' ')});show(0);
+all('.tabs').forEach(t=>[...t.children].forEach((b,i)=>b.onclick=()=>{[...t.children].forEach(x=>x.classList.toggle('s',x==b));all('[data-'+t.dataset.g+']').forEach(e=>{const on=e.dataset[t.dataset.g]==i;e.hidden=!on;e.style.display=on?'':'none'})}));
+const F=[125,250,500,1000,2000,4000,8000];
+F.forEach((f,i)=>$('eq').insertAdjacentHTML('beforeend','<span class="v">12dB<input type="range" id="q'+i+'" min="-12" max="12" value="0">'+(f<1000?f:f/1000+'k')+'</span>'));
+$('eq').insertAdjacentHTML('beforeend','<span class="v">0dB<input type="range" id="lvl" min="-24" max="0" value="0">Level</span>');
+['Wave/MP3','MIDI Synth','CD Audio','Line-In','S/PDIF-In','CD Digital'].forEach((s,i)=>$('srcs').insertAdjacentHTML('beforeend','<span class="v"><input type="range" id="s'+i+'" max="100" value="100">'+s+'<button class="btn" style="padding:1px 4px" id="mu'+i+'">🔊</button></span>'));
+const mute=[0,0,0,0,0,0];mute.forEach((_,i)=>$('mu'+i).onclick=()=>{mute[i]^=1;$('mu'+i).textContent=mute[i]?'🔇':'🔊';apply()});
+const E={'Bathroom':1.2,'Church':5,'Concert Hall':4,'Garage':2,'Haunted Cavern':9,'Indoor Arena':6,'Jazz Club':1.5,'Living Room':.6,'Opera House':4.5,'Theater':3};
+let env='Haunted Cavern',ron='Both',bal=0,fade=0,ac,n,stream,src,rec,busy=false;
+Object.keys(E).forEach(k=>{const d=document.createElement('div');d.textContent=k;if(k==env)d.className='s';d.onclick=()=>{env=k;all('#envs div').forEach(x=>x.classList.toggle('s',x==d));$('cur').textContent=k;apply()};$('envs').append(d)});
+all('#ron .btn').forEach(b=>b.onclick=()=>{ron=b.textContent;all('#ron .btn').forEach(x=>x.classList.toggle('s',x==b));$('rt').textContent=ron;apply()});
+function pad(e){const r=$('pad').getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));$('dot').style.left=x*r.width-6+'px';$('dot').style.top=y*r.height-6+'px';bal=x*2-1;fade=y;apply()}
+$('pad').onpointerdown=e=>{$('pad').setPointerCapture(e.pointerId);pad(e);$('pad').onpointermove=pad};$('pad').onpointerup=()=>$('pad').onpointermove=null;
 
-const WORKLET=`class P extends AudioWorkletProcessor{
-static get parameterDescriptors(){return[{name:'ratio',defaultValue:1}]}
-constructor(){super();this.b=new Float32Array(16384);this.w=0;this.p=0}
-read(d){let i=this.w-d;if(i<0)i+=16384;const a=i|0,f=i-a;return this.b[a&16383]*(1-f)+this.b[(a+1)&16383]*f}
-process(I,O,P){const x=I[0][0],o=O[0],r=P.ratio[0],W=2048;
-for(let n=0;n<o[0].length;n++){const s=x?x[n]:0;this.b[this.w]=s;let y=s;
-if(Math.abs(r-1)>.001){this.p=(this.p+(1-r)/W+1)%1;const q=(this.p+.5)%1;
-y=this.read(this.p*W+2)*Math.sin(Math.PI*this.p)**2+this.read(q*W+2)*Math.sin(Math.PI*q)**2}
-for(const c of o)c[n]=y;this.w=(this.w+1)&16383}return true}}
-registerProcessor('pitch',P)`;
-
-const G=(v=1)=>{const g=ctx.createGain();g.gain.value=v;return g};
-const F=(type,f,q=.7)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b};
-const chain=(...n)=>n.reduce((a,b)=>(a.connect(b),b));
-
-let building;
-function init(){return building||=build().catch(e=>{building=null;throw e})}
-async function build(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  ctx.resume();
-  if(!ctx.audioWorklet)throw new Error('Open this page over https');
-  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));
-  const n={};
-  n.mic=G();n.gate=G();n.an=ctx.createAnalyser();n.an.fftSize=512;
-  n.pitch=new AudioWorkletNode(ctx,'pitch',{outputChannelCount:[1]});
-  n.hp=F('highpass',20);n.lp=F('lowpass',20000);
-  n.dry=G();n.ring=G(0);n.osc=ctx.createOscillator();n.osc.connect(n.ring.gain);n.osc.start();n.voice=G();
-  chain(n.mic,n.an);chain(n.mic,n.gate,n.pitch,n.hp,n.lp);
-  chain(n.lp,n.dry,n.voice);chain(n.lp,n.ring,n.voice);
-  n.bus=G();n.conv=ctx.createConvolver();n.wet=G();n.srev=G();n.song=G();
-  chain(n.voice,n.bus);chain(n.voice,n.wet,n.conv,n.bus);
-  chain(n.song,n.bus);chain(n.song,n.srev,n.conv);
-  n.eq=HZ.map(f=>F('peaking',f,1.2));n.clar=F('highshelf',3500);
-  chain(n.bus,...n.eq,n.clar);
-  // surround: delayed side signal, opposite phase per ear
-  n.out=G();n.side=G(0);const d=ctx.createDelay();d.delayTime.value=.018;const inv=G(-1),m=ctx.createChannelMerger(2);
-  chain(n.clar,n.out);chain(n.clar,n.side,d);d.connect(m,0,0);chain(d,inv);inv.connect(m,0,1);m.connect(n.out);
-  n.amp=G();n.comp=ctx.createDynamicsCompressor();n.master=G();
-  chain(n.out,n.amp,n.comp,n.master,ctx.destination);
-  chain(ctx.createMediaElementSource($('player')),n.song);
-  N=n;apply();meter();
-}
-function impulse([sec,decay,lp,pre]){
-  const r=ctx.sampleRate,len=r*(sec+pre)|0,buf=ctx.createBuffer(2,len,r),a=Math.exp(-2*Math.PI*lp/r);
-  for(let c=0;c<2;c++){const d=buf.getChannelData(c);let y=0;
-    for(let i=pre*r|0;i<len;i++){y=(1-a)*(Math.random()*2-1)+a*y;d[i]=y*(1-(i-pre*r)/(sec*r))**decay}}
-  return buf;
-}
-let lastRoom;
-function apply(){
-  document.querySelectorAll('input[type=range]:not([data-eq])').forEach(i=>i.previousElementSibling.querySelector('output').textContent=i.value+'%');
-  $('curroom').textContent=room;$('curmask').textContent=mask;
-  if(!N)return;
-  const v=id=>$(id).value/100,on=$('fxon').checked,m=on?MASKS[mask]:MASKS.Normal;
-  N.mic.gain.value=$('micon').checked?v('mic'):0;N.wet.gain.value=on?v('fx')*1.5:0;N.amp.gain.value=v('amp');
-  N.song.gain.value=v('song');N.srev.gain.value=on?v('srev'):0;N.master.gain.value=v('master');
-  N.side.gain.value=$('suron').checked?v('sur')*.5:0;N.clar.gain.value=$('claon').checked?v('cla')*8:0;
-  document.querySelectorAll('[data-eq]').forEach((s,i)=>N.eq[i].gain.value=+s.value);
-  N.comp.threshold.value=$('lim').checked?-8:0;N.comp.ratio.value=$('lim').checked?20:1;
-  N.pitch.parameters.get('ratio').value=2**(m[0]/12);N.hp.frequency.value=m[1];N.lp.frequency.value=m[2];
-  N.dry.gain.value=m[3]?0:1;N.voice.gain.value=1;N.osc.frequency.value=m[3]||1;
-  N.osc.disconnect();if(m[3])N.osc.connect(N.ring.gain);
-  if(lastRoom!==room){N.conv.buffer=impulse(ROOMS[room]);lastRoom=room}
-}
-function meter(){
-  const a=new Float32Array(512);
-  (function f(){N.an.getFloatTimeDomainData(a);const rms=Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
-    document.querySelector('#meter i').style.width=(stream?Math.min(100,rms*400):0)+'%';
-    N.gate.gain.setTargetAtTime($('clean').checked&&rms<.015?0:1,ctx.currentTime,.05);
-    requestAnimationFrame(f)})();
-}
-let src;
-function stopMic(){
-  stream?.getTracks().forEach(t=>t.stop());src?.disconnect();stream=src=null;
-  $('status').textContent='● Microphone Off';$('status').className='';
-}
-async function startMic(){
-  $('err').textContent='';
-  try{
-    await init();await ctx.resume();stopMic();
-    const clean=$('clean').checked,id=$('dev').value;
-    stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:clean,autoGainControl:false}});
-    src=ctx.createMediaStreamSource(stream);src.connect(N.mic);
-    $('status').textContent='● Microphone Active';$('status').className='on';
-    await listDevices();
-  }catch(e){$('err').textContent='Microphone error: '+e.message}
-}
-async function listDevices(){
-  const id=$('dev').value,list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
-  $('dev').replaceChildren(new Option('Default Microphone',''),...list.map((d,i)=>new Option(d.label||'Microphone '+(i+1),d.deviceId)));
-  $('dev').value=id;
-}
-// UI
-const tabs=['Main','Rooms','Voice Masks','Equalizer','Sound Clips','Settings'],secs=document.querySelectorAll('section');
-tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);$('nav').append(b)});
-function show(i){secs.forEach((s,j)=>{s.classList.toggle('sel',i===j);$('nav').children[j].classList.toggle('sel',i===j)})}
-function grid(id,obj,get,set){Object.keys(obj).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.classList.toggle('sel',k===get());
-  b.onclick=()=>{set(k);[...$(id).children].forEach(c=>c.classList.toggle('sel',c===b));apply()};$(id).append(b)})}
-grid('rooms',ROOMS,()=>room,k=>room=k);grid('masks',MASKS,()=>mask,k=>mask=k);
-HZ.forEach(f=>{const d=document.createElement('div');d.innerHTML=`<input type="range" data-eq min="-12" max="12" value="0" aria-label="${f}Hz"><div>${f<1000?f:f/1000+'K'}</div>`;$('eq').append(d)});
-document.addEventListener('input',e=>{if(e.target.type==='range'||e.target.type==='checkbox')apply()});
-$('start').onclick=startMic;$('stop').onclick=stopMic;
-$('dev').onchange=()=>stream&&startMic();$('clean').onchange=()=>stream&&startMic();
-$('file').onchange=e=>{const f=e.target.files[0];if(f){$('picked').textContent='Selected: '+f.name;URL.revokeObjectURL($('player').src);$('player').src=URL.createObjectURL(f)}};
-async function playSong(){try{await init();await ctx.resume();if($('player').src)await $('player').play()}catch(e){$('err').textContent=e.message}}
-$('play').onclick=playSong;$('player').onplay=()=>init().then(()=>ctx.resume()).catch(e=>$('err').textContent=e.message);
-$('pause').onclick=()=>$('player').pause();$('end').onclick=()=>{$('player').pause();$('player').currentTime=0};
-$('eqreset').onclick=()=>{document.querySelectorAll('[data-eq]').forEach(s=>s.value=0);apply()};
-$('reset').onclick=()=>{document.querySelectorAll('input:not([type=file])').forEach(i=>i.type==='checkbox'?i.checked=i.defaultChecked:i.value=i.defaultValue);
-  [...$('rooms').children].find(b=>b.textContent==='Haunted Cavern').click();$('masks').children[0].click();apply()};
-$('dspreset').onclick=()=>{$('amp').value=100;$('fx').value=24;$('fxon').checked=true;$('rooms').children[0].click();$('masks').children[0].click()};
-$('refresh').onclick=listDevices;
-show(0);apply();
-</script>
-</body>
-</html>
+const G=(g=1)=>{const x=ac.createGain();x.gain.value=g;return x};
+const Q=(t,f)=>{const x=ac.createBiquadFilter();x.type=t;x.frequency.value=f;return x};
+const chain=(...a)=>a.reduce((x,y)=>(x.connect(y),y));
+function impulse(s){const len=Math.round(ac.sampleRate*s),b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}return b}
+// live voice: reverse in pieces, and speed/pitch via a moving read head with two crossfaded taps
+function voiceNode(){const p=ac.createScriptProcessor(1024,1,1),N=ac.sampleRate*2,ring=new Float32Array(N),W=2048;let w=0,ph=0,a=new Float32Array(1),b=a,k=0;
+p.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),y=e.outputBuffer.getChannelData(0),ratio=$('spon').checked?+$('spd').value:1,rev=$('rvon').checked,len=Math.round(ac.sampleRate*$('rv').value/1000);
+for(let i=0;i<x.length;i++){let s=x[i];
+if(rev){if(a.length!==len){a=new Float32Array(len);b=new Float32Array(len);k=0}a[k]=s;const j=len-1-k;s=b[j]*Math.min(1,k/300,j/300);if(++k==len){[a,b]=[b,a];k=0}}
+ring[w]=s;
+if(ratio!==1){ph=(ph+(1-ratio)/W+1)%1;let o=0;for(const q of [ph,(ph+.5)%1]){const r=(w-q*W+N)%N,i0=r|0,fr=r-i0;o+=(ring[i0]*(1-fr)+ring[(i0+1)%N]*fr)*Math.sin(Math.PI*q)**2}s=o}
+y[i]=s;w=(w+1)%N}};return p}
+function build(){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+n={mic:G(),vn:voiceNode(),app:G(),mb:G(),ab:G(),mdry:G(),adry:G(),mw:G(0),aw:G(0),conv:ac.createConvolver(),wet:G(),mix:G(),
+low:Q('lowshelf',200),high:Q('highshelf',4000),sub:Q('lowshelf',100),bb:Q('lowshelf',80),eq:F.map(f=>Q('peaking',f)),
+rear:Q('lowpass',20000),pan:ac.createStereoPanner(),vol:G(),lim:ac.createDynamicsCompressor()};
+n.lim.threshold.value=-4;n.lim.ratio.value=20;n.lim.knee.value=0;n.lim.attack.value=.002;
+chain(n.mic,n.vn,n.mb);chain(ac.createMediaElementSource($('au')),n.app,n.ab);
+chain(n.mb,n.mdry,n.mix);chain(n.ab,n.adry,n.mix);chain(n.mb,n.mw,n.conv);chain(n.ab,n.aw,n.conv);chain(n.conv,n.wet,n.mix);
+chain(n.mix,n.low,n.high,n.sub,n.bb,...n.eq,n.rear,n.pan,n.vol,n.lim,ac.destination);apply()}
+let last;
+function apply(){['amt','spd','rv','app','mic','bbl','cut'].forEach(k=>$('o_'+k).textContent=$(k).value);
+$('au').volume=1;if(!n)return;const fx=$('on').checked,a=$('amt').value/100,S=i=>mute[i]?0:$('s'+i).value/100;
+if(last!==env){last=env;n.conv.buffer=impulse(E[env])}
+n.mic.gain.value=$('mic').value/100*S(3);n.app.gain.value=$('app').value/100*$('song').value/100*S(0);
+n.mw.gain.value=fx&&ron!='App Audio'?1:0;n.aw.gain.value=fx&&ron!='My Voice'?1:0;n.wet.gain.value=a*3;
+n.low.gain.value=+$('bass').value;n.high.gain.value=+$('treb').value;n.sub.gain.value=($('sub').value-50)/4;
+n.bb.frequency.value=+$('cut').value;n.bb.gain.value=$('bbon').checked?$('bbl').value*.18:0;
+n.eq.forEach((x,i)=>x.gain.value=$('eqon').checked?+$('q'+i).value:0);
+n.rear.frequency.value=20000-Math.max(0,fade-.5)*34000;n.pan.pan.value=bal;
+n.vol.gain.value=$('vol').value/70*$('front').value/100*Math.pow(10,$('lvl').value/20)}
+function ready(){if(!ac)build();ac.resume()}
+document.addEventListener('input',e=>{if(e.target.id[0]=='q')$('pre').value='Custom';apply()});
+$('pre').onchange=()=>{const P={Flat:[0,0,0,0,0,0,0],Max:[12,12,12,12,12,12,12],Voice:[-4,-2,2,4,8,4,0],Bass:[10,8,4,0,0,0,0]}[$('pre').value];if(P)P.forEach((v,i)=>$('q'+i).value=v);apply()};
+$('def').onclick=()=>{all('input[type=range]').forEach(i=>i.value=i.defaultValue);all('input[type=checkbox]').forEach(i=>i.checked=i.defaultChecked);bal=fade=0;$('dot').style.left=$('dot').style.top='58px';$('pre').value='Custom';apply()};
+$('f').onchange=e=>{const x=e.target.files[0];if(!x)return;ready();$('au').src=URL.createObjectURL(x);$('sn').textContent='App: '+x.name};
+$('play').onclick=()=>{if(!$('au').src)return $('f').click();ready();$('au').paused?$('au').play():$('au').pause()};
+$('au').onplay=()=>$('play').textContent='❚❚';$('au').onpause=()=>$('play').textContent='▶';
+$('bg').onchange=e=>{const x=e.target.files[0];if(x)$('va').style.backgroundImage='linear-gradient(#0007,#0007),url('+URL.createObjectURL(x)+')'};
+$('save').onclick=()=>{try{localStorage.setItem('cfg',JSON.stringify(all('input[id]:not([type=file])').map(i=>[i.id,i.type=='checkbox'?i.checked:i.value])));$('save').textContent='Saved ✓'}catch(e){}};
+try{(JSON.parse(localStorage.getItem('cfg'))||[]).forEach(([id,v])=>{const i=$(id);if(i)i[i.type=='checkbox'?'checked':'value']=v})}catch(e){}
+$('rec').onclick=()=>{if(rec){rec.stop();rec=null;$('rec').textContent='● REC';return}ready();const d=ac.createMediaStreamDestination(),c=[];n.lim.connect(d);const r=new MediaRecorder(d.stream);r.ondataavailable=e=>c.push(e.data);
+r.onstop=()=>{const t=r.mimeType;$('dl').href=URL.createObjectURL(new Blob(c,{type:t}));$('dl').download='rec.'+(t.includes('mp4')?'m4a':'webm');$('dl').hidden=false;n.lim.disconnect(d)};r.start();rec=r;$('rec').textContent='■ STOP'};
+$('envs').scrollTop=60;
+$('go').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());src.disconnect();stream=null;$('go').textContent='▶ Start';$('go').classList.remove('on');return}if(busy)return;busy=true;$('msg').textContent='';
+try{ready();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});src=ac.createMediaStreamSource(stream);src.connect(n.mic);$('go').textContent='■ Stop';$('go').classList.add('on')}
+catch(e){$('msg').textContent='Microphone unavailable. Open the https link in Safari and allow the mic.'}busy=false};
+apply();
+</script></body></html>
