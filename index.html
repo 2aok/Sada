@@ -1,142 +1,41 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moh al3nzi Console</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flash Discord Tool</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#bfc4cd;font:12px Arial,sans-serif;color:#222;display:flex;align-items:center;justify-content:center}
-#win{width:100%;max-width:480px;background:#f4f4f6;box-shadow:0 8px 24px #0005}
-.tt{display:flex;align-items:center;gap:6px;padding:6px;border-bottom:1px solid #ccc}.tt b{font-size:14px;white-space:nowrap}.tt i{color:#555;white-space:nowrap}.tt span{margin-left:auto;font-size:11px;white-space:nowrap;border:1px solid #999;background:#fff;padding:3px 6px;border-radius:3px}
-h4{margin:0;text-align:center;padding:5px}
-.pg{display:none;min-height:290px;padding:0 6px 6px}.pg.s{display:block}
-.tabs{display:flex;gap:2px}.tabs button{flex:1;border:1px solid #999;background:#ccc;padding:5px;font:12px Arial}.tabs button.s{background:#fff;color:#06479b;font-weight:700}
-.row{display:flex;gap:6px;margin-top:6px}.pan{background:#d6d6d8;border-radius:8px;padding:6px;flex:1;text-align:center}
-.v{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:30px;font-size:10px}
-.v input{writing-mode:vertical-lr;direction:rtl;height:130px;width:28px;accent-color:#2b6cc4}
-input[type=range]{accent-color:#2b6cc4}
-#pad{width:130px;height:130px;margin:auto;position:relative;background:repeating-linear-gradient(#0000 0 12px,#999 12px 13px),repeating-linear-gradient(90deg,#fff 0 12px,#999 12px 13px);touch-action:none}
-#dot{position:absolute;width:13px;height:13px;border-radius:50%;background:#f5a300;left:58px;top:58px}
-#envs{background:#fff;border:1px solid #888;height:122px;overflow:auto}#envs div{padding:3px 6px}#envs div.s{background:#1565c0;color:#fff}
-#va{background:#2b2b2e center/cover;color:#fff;border-radius:4px;padding:8px;min-height:290px}
-.h{display:flex;align-items:center;gap:6px;margin:10px 0}.h>label{width:100px}.h>input[type=range]{flex:1;min-width:0}
-.btn{border:1px solid #777;background:linear-gradient(#fff,#ccc);border-radius:4px;padding:5px 10px;font:12px Arial;color:#222}
-#ron .btn.s{background:#06506b;color:#fff;font-weight:700}
-.bar{display:flex;align-items:center;gap:4px;padding:5px;background:linear-gradient(#eee,#c9c9cc)}.bar .ic{width:28px;height:24px;border:1px solid #999;background:#eee;padding:0;color:#222}.bar .ic.s{border:2px solid #1565c0}
-.logo{margin-left:auto;font:900 13px Arial;letter-spacing:1px;color:#888}
-#go.on{background:#c0392b;color:#fff}#msg{color:#c0392b;text-align:center;margin:4px}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
-input[type=range]::-webkit-slider-runnable-track{height:4px;background:#2b6cc4;border-radius:2px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:18px;margin-top:-7px;background:linear-gradient(#fff,#bbb);border:1px solid #555;border-radius:2px}
-.v input[type=range]::-webkit-slider-runnable-track{height:auto;width:4px}
-.v input[type=range]::-webkit-slider-thumb{width:18px;height:10px;margin:0 0 0 -7px}
-#srcs{display:flex;justify-content:center}#srcs .v{min-width:0;flex:1;font-size:9px}#srcs input{width:22px}
-[data-m="1"] .pan:first-child .v{min-width:24px}
-#eq{gap:3px}#eq .v{min-width:0;flex:1;border:1px solid #aaa;background:repeating-linear-gradient(#e4e4e2 0 9px,#aaa 9px 10px);padding:2px 0}
-#eq .v:last-child{background:none;border:0}
-#go{position:fixed;right:0;top:12px;border-radius:20px 0 0 20px;padding:12px 14px;font-weight:700;z-index:9}
-[data-m="0"] .pan:first-child .v{width:46%;vertical-align:top}
-.logo{font:italic 900 17px "Arial Black",Arial;letter-spacing:0;white-space:nowrap;color:#d9d9dc;-webkit-text-stroke:1px #666;text-shadow:1px 1px 1px #0006}
-.badge{background:#111;color:#fff;font:italic 900 14px Arial;padding:3px 6px;border-radius:3px}
-.tt .btn{padding:3px 8px;color:#06479b;font-weight:700}.tt span{padding:3px 4px}.bar{gap:3px}.bar .ic{width:26px}.bar .btn{padding:5px 6px}#song{width:44px!important}
-</style></head><body><div id="win">
-<div class="tt"><em class="badge">Moh</em><b id="ttl">Settings</b><span>SB Live! 64-bit External</span><button class="btn" onclick="alert('Press Start, allow the mic, and use headphones.')">?</button><i style="font-style:normal">_ ✕</i></div>
-<p id="msg"></p>
-
-<div class="pg s" id="p0"><h4>Effects</h4><p>Audio Effects are high quality music enhancement effects created by the powerful audio engine in your sound device.</p>
-<label><input type="checkbox" id="on" checked> Enable Audio Effects</label>
-<div class="row pan"><div style="flex:1">Environment</div><div style="flex:1.3;text-align:left">Active Preset<br><b id="cur">Haunted Cavern</b><div id="envs"></div></div>
-<div style="flex:1">Effects Amount :<span id="o_amt">0</span><input type="range" id="amt" min="0" max="100" value="0" style="width:100%">0 — 100</div></div>
-<p><button class="btn" onclick="show(1)">Voice &amp; App »</button></p></div>
-
-<div class="pg" id="p1"><div id="va"><div style="display:flex;justify-content:space-between">Effects &gt; Voice &amp; App <button class="btn" id="save">Save</button></div>
-<div class="h"><label><input type="checkbox" id="spon"> Voice Speed<br>x<span id="o_spd">1.15</span></label><input type="range" id="spd" min="0.5" max="2" step="0.05" value="1.15"></div>
-<div class="h"><label><input type="checkbox" id="rvon"> Reverse Voice<br><span id="o_rv">419</span> ms pieces</label><input type="range" id="rv" min="100" max="1000" value="419"></div>
-<div class="h"><label>App Volume<br><span id="o_app">100</span>%</label><input type="range" id="app" min="0" max="200" value="100"></div>
-<div class="h"><label>Mic Volume<br><span id="o_mic">100</span>%</label><input type="range" id="mic" min="0" max="500" value="100"></div>
-<div class="h" id="ron">Reverb on <button class="btn">My Voice</button><button class="btn">App Audio</button><button class="btn s">Both</button></div>
-<div class="h">App Source <span id="sn" style="flex:1;background:#ddd;color:#222;padding:5px;overflow:hidden;white-space:nowrap">App: (no song)</span><button class="btn" onclick="f.click()">Open</button></div>
-<div>Reverb is applied to: <span id="rt">Both</span></div>
-<div class="h"><button class="btn" onclick="bg.click()">Background</button></div></div></div>
-
-<div class="pg" id="p2"><h4>Surround Mixer</h4><div class="tabs" data-g="m"><button class="s">Basic</button><button>Advanced</button></div>
-<div class="row" data-m="0"><div class="pan">Speaker Volume Controls:<br><span class="v"><input type="range" id="front" max="100" value="100">Front Center Volume</span> <span class="v"><input type="range" id="sub" max="100" value="50">Subwoofer Volume</span></div>
-<div class="pan">Balance/Fade:<br>Front<div id="pad"><div id="dot"></div></div>Rear<br>Left ◂ ▸ Right</div></div>
-<div class="row" data-m="1" style="display:none"><div class="pan" style="flex:none">Master Control:<br><span class="v"><input type="range" id="vol" max="100" value="70">Volume</span><span class="v"><input type="range" id="bass" min="-12" max="12" value="0">Bass</span><span class="v"><input type="range" id="treb" min="-12" max="12" value="0">Treble</span></div>
-<div class="pan">Source:<br><span id="srcs"></span></div><div class="pan" style="flex:none"><button class="btn" id="rec">● REC</button><br><span class="v"><input type="range" max="100" value="50">Analog Mix</span><br><a id="dl" hidden download="rec">Download</a></div></div></div>
-
-<div class="pg" id="p3"><h4>Speaker Settings</h4><div class="tabs" data-g="k"><button>Speaker Selection</button><button>Bass Management</button><button class="s">Bass Boost</button></div>
-<div class="pan" style="margin-top:6px;text-align:left" data-k="0" hidden>Speaker Selection: Stereo / Headphones</div>
-<div class="pan" style="margin-top:6px;text-align:left" data-k="1" hidden>Bass Management: Use the Subwoofer slider in Surround Mixer</div>
-<div class="pan" style="margin-top:6px;text-align:left" data-k="2"><label><input type="checkbox" id="bbon"> <b>Bass Boost</b></label><br>Level: <span id="o_bbl">100</span>%<input type="range" id="bbl" max="100" value="100" style="width:100%">
-<br>Cutoff Frequency: <span id="o_cut">80</span> Hz<input type="range" id="cut" min="10" max="200" value="80" style="width:100%"></div></div>
-
-<div class="pg" id="p4"><h4>Equalizer</h4><div style="display:flex;justify-content:space-between;align-items:center"><label><input type="checkbox" id="eqon" checked> Enable Equalizer</label>
-<label>Presets <select id="pre"><option>Custom<option>Flat<option>Max<option>Voice<option>Bass</select></label><button class="btn" onclick="f.click()">Song</button></div>
-<div class="pan" id="eq" style="margin-top:6px;display:flex;justify-content:space-around"></div></div>
-
-<div class="bar"><button class="btn" id="def">Default</button><span id="nav"></span><button class="ic" id="play">▶</button><input type="range" id="song" max="200" value="100" style="width:56px"><span class="logo">Moh al3nzi</span></div>
-<input type="file" id="f" accept="audio/*,video/*" hidden><input type="file" id="bg" accept="image/*" hidden><audio id="au" playsinline loop></audio></div><button class="btn" id="go">▶ Start</button>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121622;--line:#252c3d;--muted:#9aa4b8;--text:#f4f6fb;--accent:#8b5cf6;--blue:#5b8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#24204a 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+main{max-width:960px;margin:42px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--blue));display:grid;place-items:center;font-weight:900;font-size:20px}.brand h1{font-size:21px;margin:0}.brand p,.sub{color:var(--muted);font-size:14px;line-height:1.7}.brand p{margin:3px 0 0}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#c7baff;font-size:12px}
+.card{background:linear-gradient(180deg,#151a29,#10141e);border:1px solid var(--line);border-radius:20px;padding:23px;margin:16px 0}h2{font-size:18px;margin:0 0 8px}.sub{margin:0 0 17px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:750;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--blue));color:white}.btn.secondary{background:#20283a;border:1px solid #35405a}.btn:disabled{opacity:.45;cursor:not-allowed}
+.guilds{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.guild{border:1px solid var(--line);background:#0d121d;border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center}.guild input{width:18px;height:18px;accent-color:var(--accent)}.guild strong{display:block;font-size:14px}.guild small{color:var(--muted)}input[type=text]{width:100%;background:#0b0f18;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;font:inherit}.notice{border:1px solid #6b5429;background:#2b2110;color:#f5d99c;border-radius:12px;padding:13px;font-size:13px;line-height:1.7;margin-top:16px}.status{color:var(--muted);font-size:13px;margin-top:12px;min-height:20px}.preview{direction:ltr;text-align:left;background:#090d15;border:1px dashed #39445d;border-radius:12px;padding:14px;font:600 14px monospace;color:#c8b9ff}footer{text-align:center;color:#6f7890;font-size:12px;padding:18px}
+@media(max-width:600px){main{margin:24px auto}.top{align-items:flex-start;flex-direction:column}.card{padding:18px}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand"><div class="logo">F</div><div><h1>Flash Discord Tool</h1><p>لوحة إدارة القنوات</p></div></div><span class="pill">نسخة تشغيل محلية</span></header>
+<section class="card"><h2>١. حساب ديسكورد</h2><p class="sub">سجّل الدخول من Discord الرسمي. لا تدخل كلمة مرورك أو توكن حسابك هنا.</p><div class="row"><button class="btn" id="login">تسجيل الدخول عبر Discord</button><button class="btn secondary" id="refresh">تحديث السيرفرات</button></div><div class="status" id="authStatus">غير مسجل الدخول.</div></section>
+<section class="card"><h2>٢. السيرفرات المتاحة</h2><p class="sub">تظهر السيرفرات التي تملك فيها صلاحية إدارة القنوات، ويجب أن يكون البوت مضافاً إليها أيضاً.</p><div id="guilds" class="guilds">سجّل الدخول ثم حدّث القائمة.</div></section>
+<section class="card"><h2>٣. إعادة تسمية القنوات</h2><p class="sub">الاسم الجديد سيُطبّق على القنوات النصية والصوتية والفئات والقنوات المدعومة. لن تُحذف أي قناة.</p><label for="newName">الاسم الجديد</label><input id="newName" type="text" maxlength="100" value="Bye Bye 4u Flash"><div style="height:12px"></div><div class="preview" id="preview">Bye Bye 4u Flash</div><div class="notice">استخدم الأداة فقط في السيرفرات التي تملكها أو لديك إذن صريح بإدارتها. سيطلب تأكيد منفصل لكل سيرفر، وقد يرفض Discord بعض التعديلات بسبب الصلاحيات أو حدود المعدل.</div><div style="height:16px"></div><button class="btn" id="apply" disabled>تطبيق على المحدد</button><div class="status" id="result"></div></section>
+<footer>Flash Discord Tool · لا تضع أسرار التطبيق في ملفات الواجهة.</footer></main>
 <script>
-const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
-const titles=['Settings','Settings','Settings','Settings','Graphic Equalizer'];
-function show(i){all('.pg').forEach((p,j)=>p.classList.toggle('s',i==j));all('#nav button').forEach(b=>b.classList.toggle('s',b.dataset.p==(i==1?0:i)));$('ttl').textContent=titles[i]}
-[['✱',0],['|||',2],['◉',3],['〰',4]].forEach(([t,p])=>{const b=document.createElement('button');b.className='ic';b.textContent=t;b.dataset.p=p;b.onclick=()=>show(p);$('nav').append(b,' ')});show(0);
-all('.tabs').forEach(t=>[...t.children].forEach((b,i)=>b.onclick=()=>{[...t.children].forEach(x=>x.classList.toggle('s',x==b));all('[data-'+t.dataset.g+']').forEach(e=>{const on=e.dataset[t.dataset.g]==i;e.hidden=!on;e.style.display=on?'':'none'})}));
-const F=[125,250,500,1000,2000,4000,8000];
-F.forEach((f,i)=>$('eq').insertAdjacentHTML('beforeend','<span class="v">12dB<input type="range" id="q'+i+'" min="-12" max="12" value="0">'+(f<1000?f:f/1000+'k')+'</span>'));
-$('eq').insertAdjacentHTML('beforeend','<span class="v">0dB<input type="range" id="lvl" min="-24" max="0" value="0">Level</span>');
-['Wave/MP3','MIDI Synth','CD Audio','Line-In','S/PDIF-In','CD Digital'].forEach((s,i)=>$('srcs').insertAdjacentHTML('beforeend','<span class="v"><input type="range" id="s'+i+'" max="100" value="100">'+s+'<button class="btn" style="padding:1px 4px" id="mu'+i+'">🔊</button></span>'));
-const mute=[0,0,0,0,0,0];mute.forEach((_,i)=>$('mu'+i).onclick=()=>{mute[i]^=1;$('mu'+i).textContent=mute[i]?'🔇':'🔊';apply()});
-const E={'Bathroom':1.2,'Church':5,'Concert Hall':4,'Garage':2,'Haunted Cavern':9,'Indoor Arena':6,'Jazz Club':1.5,'Living Room':.6,'Opera House':4.5,'Theater':3};
-let env='Haunted Cavern',ron='Both',bal=0,fade=0,ac,n,stream,src,rec,busy=false;
-Object.keys(E).forEach(k=>{const d=document.createElement('div');d.textContent=k;if(k==env)d.className='s';d.onclick=()=>{env=k;all('#envs div').forEach(x=>x.classList.toggle('s',x==d));$('cur').textContent=k;apply()};$('envs').append(d)});
-all('#ron .btn').forEach(b=>b.onclick=()=>{ron=b.textContent;all('#ron .btn').forEach(x=>x.classList.toggle('s',x==b));$('rt').textContent=ron;apply()});
-function pad(e){const r=$('pad').getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));$('dot').style.left=x*r.width-6+'px';$('dot').style.top=y*r.height-6+'px';bal=x*2-1;fade=y;apply()}
-$('pad').onpointerdown=e=>{$('pad').setPointerCapture(e.pointerId);pad(e);$('pad').onpointermove=pad};$('pad').onpointerup=()=>$('pad').onpointermove=null;
-
-const G=(g=1)=>{const x=ac.createGain();x.gain.value=g;return x};
-const Q=(t,f)=>{const x=ac.createBiquadFilter();x.type=t;x.frequency.value=f;return x};
-const chain=(...a)=>a.reduce((x,y)=>(x.connect(y),y));
-function impulse(s){const len=Math.round(ac.sampleRate*s),b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}return b}
-// live voice: reverse in pieces, and speed/pitch via a moving read head with two crossfaded taps
-function voiceNode(){const p=ac.createScriptProcessor(1024,1,1),N=ac.sampleRate*2,ring=new Float32Array(N),W=2048;let w=0,ph=0,a=new Float32Array(1),b=a,k=0;
-p.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),y=e.outputBuffer.getChannelData(0),ratio=$('spon').checked?+$('spd').value:1,rev=$('rvon').checked,len=Math.round(ac.sampleRate*$('rv').value/1000);
-for(let i=0;i<x.length;i++){let s=x[i];
-if(rev){if(a.length!==len){a=new Float32Array(len);b=new Float32Array(len);k=0}a[k]=s;const j=len-1-k;s=b[j]*Math.min(1,k/300,j/300);if(++k==len){[a,b]=[b,a];k=0}}
-ring[w]=s;
-if(ratio!==1){ph=(ph+(1-ratio)/W+1)%1;let o=0;for(const q of [ph,(ph+.5)%1]){const r=(w-q*W+N)%N,i0=r|0,fr=r-i0;o+=(ring[i0]*(1-fr)+ring[(i0+1)%N]*fr)*Math.sin(Math.PI*q)**2}s=o}
-y[i]=s;w=(w+1)%N}};return p}
-function build(){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-n={mic:G(),vn:voiceNode(),app:G(),mb:G(),ab:G(),mdry:G(),adry:G(),mw:G(0),aw:G(0),conv:ac.createConvolver(),wet:G(),mix:G(),
-low:Q('lowshelf',200),high:Q('highshelf',4000),sub:Q('lowshelf',100),bb:Q('lowshelf',80),eq:F.map(f=>Q('peaking',f)),
-rear:Q('lowpass',20000),pan:ac.createStereoPanner(),vol:G(),lim:ac.createDynamicsCompressor()};
-n.lim.threshold.value=-4;n.lim.ratio.value=20;n.lim.knee.value=0;n.lim.attack.value=.002;
-chain(n.mic,n.vn,n.mb);chain(ac.createMediaElementSource($('au')),n.app,n.ab);
-chain(n.mb,n.mdry,n.mix);chain(n.ab,n.adry,n.mix);chain(n.mb,n.mw,n.conv);chain(n.ab,n.aw,n.conv);chain(n.conv,n.wet,n.mix);
-chain(n.mix,n.low,n.high,n.sub,n.bb,...n.eq,n.rear,n.pan,n.vol,n.lim,ac.destination);apply()}
-let last;
-function apply(){['amt','spd','rv','app','mic','bbl','cut'].forEach(k=>$('o_'+k).textContent=$(k).value);
-$('au').volume=1;if(!n)return;const fx=$('on').checked,a=$('amt').value/100,S=i=>mute[i]?0:$('s'+i).value/100;
-if(last!==env){last=env;n.conv.buffer=impulse(E[env])}
-n.mic.gain.value=$('mic').value/100*S(3);n.app.gain.value=$('app').value/100*$('song').value/100*S(0);
-n.mw.gain.value=fx&&ron!='App Audio'?1:0;n.aw.gain.value=fx&&ron!='My Voice'?1:0;n.wet.gain.value=a*3;
-n.low.gain.value=+$('bass').value;n.high.gain.value=+$('treb').value;n.sub.gain.value=($('sub').value-50)/4;
-n.bb.frequency.value=+$('cut').value;n.bb.gain.value=$('bbon').checked?$('bbl').value*.18:0;
-n.eq.forEach((x,i)=>x.gain.value=$('eqon').checked?+$('q'+i).value:0);
-n.rear.frequency.value=20000-Math.max(0,fade-.5)*34000;n.pan.pan.value=bal;
-n.vol.gain.value=$('vol').value/70*$('front').value/100*Math.pow(10,$('lvl').value/20)}
-function ready(){if(!ac)build();ac.resume()}
-document.addEventListener('input',e=>{if(e.target.id[0]=='q')$('pre').value='Custom';apply()});
-$('pre').onchange=()=>{const P={Flat:[0,0,0,0,0,0,0],Max:[12,12,12,12,12,12,12],Voice:[-4,-2,2,4,8,4,0],Bass:[10,8,4,0,0,0,0]}[$('pre').value];if(P)P.forEach((v,i)=>$('q'+i).value=v);apply()};
-$('def').onclick=()=>{all('input[type=range]').forEach(i=>i.value=i.defaultValue);all('input[type=checkbox]').forEach(i=>i.checked=i.defaultChecked);bal=fade=0;$('dot').style.left=$('dot').style.top='58px';$('pre').value='Custom';apply()};
-$('f').onchange=e=>{const x=e.target.files[0];if(!x)return;ready();$('au').src=URL.createObjectURL(x);$('sn').textContent='App: '+x.name};
-$('play').onclick=()=>{if(!$('au').src)return $('f').click();ready();$('au').paused?$('au').play():$('au').pause()};
-$('au').onplay=()=>$('play').textContent='❚❚';$('au').onpause=()=>$('play').textContent='▶';
-$('bg').onchange=e=>{const x=e.target.files[0];if(x)$('va').style.backgroundImage='linear-gradient(#0007,#0007),url('+URL.createObjectURL(x)+')'};
-$('save').onclick=()=>{try{localStorage.setItem('cfg',JSON.stringify(all('input[id]:not([type=file])').map(i=>[i.id,i.type=='checkbox'?i.checked:i.value])));$('save').textContent='Saved ✓'}catch(e){}};
-try{(JSON.parse(localStorage.getItem('cfg'))||[]).forEach(([id,v])=>{const i=$(id);if(i)i[i.type=='checkbox'?'checked':'value']=v})}catch(e){}
-$('rec').onclick=()=>{if(rec){rec.stop();rec=null;$('rec').textContent='● REC';return}ready();const d=ac.createMediaStreamDestination(),c=[];n.lim.connect(d);const r=new MediaRecorder(d.stream);r.ondataavailable=e=>c.push(e.data);
-r.onstop=()=>{const t=r.mimeType;$('dl').href=URL.createObjectURL(new Blob(c,{type:t}));$('dl').download='rec.'+(t.includes('mp4')?'m4a':'webm');$('dl').hidden=false;n.lim.disconnect(d)};r.start();rec=r;$('rec').textContent='■ STOP'};
-$('envs').scrollTop=60;
-$('go').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());src.disconnect();stream=null;$('go').textContent='▶ Start';$('go').classList.remove('on');return}if(busy)return;busy=true;$('msg').textContent='';
-try{ready();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});src=ac.createMediaStreamSource(stream);src.connect(n.mic);$('go').textContent='■ Stop';$('go').classList.add('on')}
-catch(e){$('msg').textContent='Microphone unavailable. Open the https link in Safari and allow the mic.'}busy=false};
-apply();
+const $=id=>document.getElementById(id);let guilds=[];
+$('login').onclick=()=>location.href='/auth/discord';
+$('refresh').onclick=loadGuilds;
+$('newName').oninput=e=>$('preview').textContent=e.target.value||'—';
+async function loadGuilds(){
+ $('authStatus').textContent='جارٍ تحميل السيرفرات...';
+ try{const r=await fetch('/api/guilds');if(r.status===401)throw Error('سجّل الدخول أولاً.');const d=await r.json();if(!r.ok)throw Error(d.error||'تعذر تحميل السيرفرات.');guilds=d.guilds;render();$('authStatus').textContent='تم تحميل القائمة.';}
+ catch(e){$('authStatus').textContent=e.message;}
+}
+function render(){const root=$('guilds');root.replaceChildren();guilds.forEach(g=>{const label=document.createElement('label');label.className='guild';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.disabled=!g.botReady;const box=document.createElement('span');const name=document.createElement('strong');name.textContent=g.name;const small=document.createElement('small');small.textContent=g.botReady?'البوت موجود — جاهز بعد التأكيد':'البوت غير موجود في هذا السيرفر';box.append(name,small);label.append(cb,box);root.append(label);});$('apply').disabled=!guilds.some(g=>g.botReady);}
+$('apply').onclick=async()=>{
+ const chosen=[...document.querySelectorAll('.guild input:checked')].map(x=>x.value),name=$('newName').value.trim();
+ if(!chosen.length){$('result').textContent='حدد سيرفراً واحداً على الأقل.';return;}if(!name){$('result').textContent='اكتب الاسم الجديد.';return;}
+ for(const id of chosen){const g=guilds.find(x=>x.id===id);if(!confirm(`تأكيد مستقل:\nهل تريد تغيير أسماء قنوات "${g.name}" إلى "${name}"؟`))continue;
+  $('result').textContent=`جارٍ العمل على ${g.name}...`;
+  try{const r=await fetch(`/api/guilds/${encodeURIComponent(id)}/rename-channels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});const d=await r.json();if(!r.ok)throw Error(d.error||'فشل التنفيذ');$('result').textContent=`${g.name}: تم تعديل ${d.renamed} قناة.`;}
+  catch(e){$('result').textContent=`${g.name}: ${e.message}`;}
+ }
+};
+loadGuilds();
 </script></body></html>
