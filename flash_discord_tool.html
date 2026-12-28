@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flash Discord Tool</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121622;--line:#252c3d;--muted:#9aa4b8;--text:#f4f6fb;--accent:#8b5cf6;--accent2:#5b8cff;--danger:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#24204a 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:48px auto;padding:0 18px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 10px 30px #6d5ce455}.brand h1{font-size:21px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#c7baff;font-size:12px}
+.card{background:linear-gradient(180deg,#151a29,#10141e);border:1px solid var(--line);border-radius:20px;padding:24px;margin:16px 0;box-shadow:0 18px 55px #0003}
+h2{font-size:18px;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:750;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white}.btn.secondary{background:#20283a;border:1px solid #35405a}.btn:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%;background:#0b0f18;border:1px solid var(--line);border-radius:12px;color:white;padding:13px 14px;font:inherit;outline:none}label{display:block;color:#cbd2e1;font-size:13px;margin:0 0 8px}.field{flex:1;min-width:220px}
+.guilds{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}.guild{border:1px solid var(--line);background:#0d121d;border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center}.guild input{width:18px;height:18px;accent-color:var(--accent)}.guild strong{display:block;font-size:14px}.guild small{color:var(--muted)}
+.notice{border:1px solid #6b5429;background:#2b2110;color:#f5d99c;border-radius:12px;padding:13px;font-size:13px;line-height:1.7;margin-top:16px}
+.status{color:var(--muted);font-size:13px;margin-top:12px;min-height:20px}.preview{direction:ltr;text-align:left;background:#090d15;border:1px dashed #39445d;border-radius:12px;padding:14px;font:600 14px ui-monospace,monospace;color:#c8b9ff}
+footer{text-align:center;color:#6f7890;font-size:12px;padding:18px}
+@media(max-width:600px){main{margin:24px auto}.top{align-items:flex-start;flex-direction:column}.card{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top">
+  <div class="brand"><div class="logo">F</div><div><h1>Flash Discord Tool</h1><p>لوحة إدارة القنوات — بتأكيد لكل سيرفر</p></div></div>
+  <span class="pill">نسخة واجهة أولية</span>
+ </header>
+
+ <section class="card">
+  <h2>١. تسجيل الدخول</h2>
+  <p class="sub">اربط حسابك عبر صفحة Discord الرسمية. لن نطلب كلمة مرورك أو توكن حسابك.</p>
+  <div class="row"><button class="btn" id="login">تسجيل الدخول عبر Discord</button><button class="btn secondary" id="refresh" disabled>تحديث السيرفرات</button></div>
+  <div class="status" id="authStatus">يلزم إعداد خادم خلفي آمن لإكمال OAuth2.</div>
+ </section>
+
+ <section class="card">
+  <h2>٢. اختيار السيرفرات</h2>
+  <p class="sub">ستظهر هنا السيرفرات التي يتيح Discord لحسابك إدارتها. اختر سيرفرًا واحدًا أو أكثر، وسيطلب تأكيد منفصل قبل تعديل كل واحد.</p>
+  <div id="guilds" class="guilds"><div class="status">لم يتم تحميل السيرفرات بعد.</div></div>
+ </section>
+
+ <section class="card">
+  <h2>٣. معاينة اسم القنوات</h2>
+  <p class="sub">سيُطبّق الاسم التالي على القنوات النصية والصوتية والقنوات المدعومة فقط داخل السيرفر المحدد. لا تُحذف القنوات ولا تتغير الصلاحيات.</p>
+  <label for="newName">الاسم الجديد</label>
+  <input id="newName" maxlength="100" value="Bye Bye 4u Flash">
+  <div style="height:12px"></div><div class="preview" id="preview">Bye Bye 4u Flash</div>
+  <div class="notice">تنبيه: يتطلب التنفيذ صلاحية Manage Channels في كل سيرفر. التغييرات الجماعية قد تربك الأعضاء؛ راجع المعاينة وخذ موافقة مالك السيرفر قبل التنفيذ.</div>
+  <div style="height:16px"></div>
+  <button class="btn" id="apply" disabled>تطبيق على السيرفرات المحددة</button>
+  <div class="status" id="result"></div>
+ </section>
+ <footer>Flash Discord Tool · لا تضع Client Secret أو Bot Token داخل ملف HTML.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const API=''; // ضع عنوان الخادم الخلفي هنا، مثال: https://your-domain.example
+let guilds=[];
+$('login').onclick=()=>{ if(!API){$('authStatus').textContent='أضف عنوان الخادم الخلفي في متغير API أولاً.';return;} location.href=API+'/auth/discord'; };
+$('refresh').onclick=loadGuilds;
+$('newName').addEventListener('input',e=>$('preview').textContent=e.target.value||'—');
+async function loadGuilds(){
+ try{
+  const r=await fetch(API+'/api/guilds',{credentials:'include'});
+  if(!r.ok)throw new Error('تعذر جلب السيرفرات. تأكد من تسجيل الدخول وإعداد الخادم.');
+  guilds=await r.json();renderGuilds();$('apply').disabled=false;
+ }catch(e){$('authStatus').textContent=e.message;}
+}
+function renderGuilds(){
+ const root=$('guilds');root.innerHTML='';
+ if(!guilds.length){root.textContent='لم يتم العثور على سيرفرات قابلة للإدارة.';return;}
+ guilds.forEach(g=>{
+  const label=document.createElement('label');label.className='guild';
+  const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;
+  const info=document.createElement('span');const name=document.createElement('strong');name.textContent=g.name;
+  const small=document.createElement('small');small.textContent='صلاحية إدارة القنوات متاحة حسب الخادم';
+  info.append(name,small);label.append(cb,info);root.append(label);
+ });
+}
+$('apply').onclick=async()=>{
+ const selected=[...document.querySelectorAll('.guild input:checked')].map(x=>x.value);
+ const name=$('newName').value.trim();
+ if(!selected.length){$('result').textContent='اختر سيرفرًا واحدًا على الأقل.';return;}
+ if(!name){$('result').textContent='اكتب الاسم الجديد أولاً.';return;}
+ for(const id of selected){
+  const g=guilds.find(x=>x.id===id);
+  if(!confirm(`تأكيد مستقل:\nهل توافق على إعادة تسمية قنوات السيرفر "${g?.name||id}" إلى "${name}"؟`))continue;
+  try{
+   const r=await fetch(`${API}/api/guilds/${encodeURIComponent(id)}/rename-channels`,{
+    method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name,confirmed:true})
+   });
+   const data=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(data.error||'فشل التنفيذ');
+   $('result').textContent=`اكتمل طلب السيرفر: ${g?.name||id}`;
+  }catch(e){$('result').textContent=`${g?.name||id}: ${e.message}`;}
+ }
+};
+</script>
+</body>
+</html>
